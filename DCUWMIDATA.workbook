@@ -54,7 +54,7 @@
             "timeContext": {
               "durationMs": 86400000
             },
-            "value": "",
+            "value": "ruggedt",
             "label": "Enter PC Name"
           },
           {
@@ -69,7 +69,7 @@
             },
             "queryType": 0,
             "resourceType": "microsoft.operationalinsights/workspaces",
-            "value": "RUGGEDT"
+            "value": "PA13250"
           }
         ],
         "style": "pills",
@@ -82,7 +82,7 @@
       "type": 3,
       "content": {
         "version": "KqlItem/1.0",
-        "query": "DCUHistory_CL\r\n| where ComputerName =~ iff(\r\n    isnotempty(\"{PCName}\"),\r\n    \"{PCName}\",\r\n    \"{PCDropdown}\"\r\n  )\r\n| where isnotempty(ServiceTag)\r\n| project \r\n    ComputerName,\r\n    ServiceTag,\r\n    UpdateID,\r\n    Component,\r\n    EventStatus,\r\n    ReturnCode,\r\n    RebootRequired = iff(RebootRequired == 1, \"Yes\", \"No\"),\r\n    Display,\r\n    VendorVersion\r\n| distinct *\r\n| order by Component",
+        "query": "DCUHistory_CL\r\n| where ComputerName =~ iff(\r\n    isnotempty(\"{PCName}\"),\r\n    \"{PCName}\",\r\n    \"{PCDropdown}\"\r\n  )\r\n| where isnotempty(ServiceTag)\r\n| join kind=leftouter (\r\n    IntuneDevices\r\n    | summarize arg_max(TimeGenerated, *) by SerialNumber\r\n    | project SerialNumber, UserName, UserEmail\r\n) on $left.ServiceTag == $right.SerialNumber\r\n| project \r\n    ComputerName,\r\n    ServiceTag,\r\n    UpdateID,\r\n    Component,\r\n    EventStatus,\r\n    ReturnCode,\r\n    RebootRequired = iff(RebootRequired == 1, \"Yes\", \"No\"),\r\n    Display,\r\n    VendorVersion,\r\n    UserName,\r\n    UserEmail\r\n| distinct *\r\n| order by Component",
         "size": 0,
         "timeContext": {
           "durationMs": 2592000000
