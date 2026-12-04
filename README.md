@@ -2,6 +2,6 @@
 
  dcuhistory.ps1 - this script will read the local WMI for DCU update history.  Write that data to the local registry then upload it to your Log Analytics workbook in Azure.
 
- DCUWMIDATA.workbook - this is a .json file that you can import into your workbook.  NOTE:  you will havfe to midify to match your environment.
+ DCUWMIDATA.workbook - this is a .json file that you can import into your workbook.  NOTE:  you will have to modify to match your environment.
 
  DCUWMI.json - When you create your workbook it will want a .json file.  You can use this one.  This is based on what is written to the local registry.
