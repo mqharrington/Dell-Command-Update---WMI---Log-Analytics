@@ -5,3 +5,8 @@
  DCUWMIDATA.workbook - this is a .json file that you can import into your workbook.  NOTE:  you will have to modify to match your environment.
 
  DCUWMI.json - When you create your workbook it will want a .json file.  You can use this one.  This is based on what is written to the local registry.
+
+
+.OTHER RESOURCES
+GitHub - skipbraun/Dell-Command-Update-Scripts: Sample scripts for various types of DCU management and reporting. · GitHub
+[Dell Command | Update Reporting Options](https://www.youtube.com/watch?v=i7a9JzWk33o)
