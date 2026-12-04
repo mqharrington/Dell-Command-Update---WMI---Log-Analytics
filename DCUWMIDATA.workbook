@@ -1,0 +1,266 @@
+{
+  "version": "Notebook/1.0",
+  "items": [
+    {
+      "type": 1,
+      "content": {
+        "json": "<h2 style=\"color: #0078d4; font-size: 28px; margin-bottom: 8px;\">Dell Command Update Information</h2>\n\n<hr>\n\n<p style=\"font-size: 16px; color: #555; margin: 4px 0;\">\nDell Command Update information gathered from WMI\n</p>\n\n<p style=\"font-size: 16px; color: #555; margin: 4px 0;\">\nHere you can view Dell devices and see what Dell Command Updates have run and their status\n</p>",
+        "style": "info"
+      },
+      "name": "text - 2"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "<p style=\"font-size: 16px; color: #0078d4; margin: 4px 0;\">\r\nList of all computers with service tag\r\n</p>"
+      },
+      "name": "text - 15"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "DCUHistory_CL\n| where isnotempty(ServiceTag)\n| summarize arg_max(TimeGenerated, ServiceTag) by ComputerName\n| project ComputerName, ServiceTag\n| order by ComputerName",
+        "size": 1,
+        "timeContext": {
+          "durationMs": 2592000000
+        },
+        "showExportToExcel": true,
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces",
+        "gridSettings": {
+          "rowLimit": 10000
+        }
+      },
+      "name": "query - 2"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "<p style=\"font-size: 16px; color: #0078d4; margin: 4px 0;\">\r\nYou can search for a pc name or choose from a drop down.\r\n</p>\r\n\r\n<p style=\"font-size: 16px; color: #0078d4; margin: 4px 0;\">\r\nClear the PC Name field when using the drop down.\r\n</p>"
+      },
+      "name": "text - 8"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "b2fba986-239c-4c6b-8a20-9d36e5030dc3",
+            "version": "KqlParameterItem/1.0",
+            "name": "PCName",
+            "type": 1,
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": "",
+            "label": "Enter PC Name"
+          },
+          {
+            "id": "6595752e-1dec-429c-b9d1-c1fc9f1da9be",
+            "version": "KqlParameterItem/1.0",
+            "name": "PCDropdown",
+            "type": 2,
+            "isRequired": true,
+            "query": "DCUHistory_CL\r\n| where isnotempty(ComputerName)\r\n| summarize by ComputerName\r\n| project value = ComputerName, label = ComputerName\r\n| order by value asc",
+            "typeSettings": {
+              "additionalResourceOptions": []
+            },
+            "queryType": 0,
+            "resourceType": "microsoft.operationalinsights/workspaces",
+            "value": "RUGGEDT"
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "parameters - 2"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "DCUHistory_CL\r\n| where ComputerName =~ iff(\r\n    isnotempty(\"{PCName}\"),\r\n    \"{PCName}\",\r\n    \"{PCDropdown}\"\r\n  )\r\n| where isnotempty(ServiceTag)\r\n| project \r\n    ComputerName,\r\n    ServiceTag,\r\n    UpdateID,\r\n    Component,\r\n    EventStatus,\r\n    ReturnCode,\r\n    RebootRequired = iff(RebootRequired == 1, \"Yes\", \"No\"),\r\n    Display,\r\n    VendorVersion\r\n| distinct *\r\n| order by Component",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 2592000000
+        },
+        "showExportToExcel": true,
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "PC.Name"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "<p style=\"font-size: 16px; color: #0078d4; margin: 4px 0;\">\r\nSearch for return codes\r\n</p>"
+      },
+      "name": "text - 7"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "61b7a142-d298-4a1b-83cf-357942120c37",
+            "version": "KqlParameterItem/1.0",
+            "name": "ReturnCode",
+            "label": "Return Code",
+            "type": 2,
+            "query": "DCUHistory_CL\r\n| where isnotempty(ReturnCode)\r\n| project ReturnCode\r\n| distinct ReturnCode\r\n| order by ReturnCode asc",
+            "typeSettings": {
+              "additionalResourceOptions": []
+            },
+            "timeContext": {
+              "durationMs": 2592000000
+            },
+            "queryType": 0,
+            "resourceType": "microsoft.operationalinsights/workspaces",
+            "value": "REBOOT_REQUIRED"
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "parameters - 5"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "DCUHistory_CL\r\n| where ReturnCode == \"{ReturnCode}\"\r\n| where isnotempty(ServiceTag)\r\n| project \r\n    ComputerName,\r\n    ServiceTag,\r\n    UpdateID,\r\n    Component,\r\n    EventStatus,\r\n    ReturnCode,\r\n    RebootRequired = iff(RebootRequired == 1, \"Yes\", \"No\"),\r\n    Display,\r\n    VendorVersion\r\n| distinct *\r\n| order by ComputerName, Component",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 2592000000
+        },
+        "showExportToExcel": true,
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "query - 6"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "<p style=\"font-size: 16px; color: #0078d4; margin: 4px 0;\">\r\nSearch by Update ID. This is the 5 digit code Dell uses for each unique update.\r\n</p>"
+      },
+      "name": "text - 9"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "eab2f5b6-4f6b-447b-8a22-cd3deb33fd6f",
+            "version": "KqlParameterItem/1.0",
+            "name": "UpdateID",
+            "type": 1,
+            "timeContext": {
+              "durationMs": 86400000
+            },
+            "value": "9376G"
+          },
+          {
+            "id": "1da6f618-af8d-4390-bd6a-39af11be83da",
+            "version": "KqlParameterItem/1.0",
+            "name": "IDDropdown",
+            "label": "UpdateID Dropdown",
+            "type": 2,
+            "query": "DCUHistory_CL\r\n| where isnotempty(UpdateID)\r\n| summarize by UpdateID\r\n| order by UpdateID asc\r\n| project value = tostring(UpdateID), label = tostring(UpdateID)",
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "timeContext": {
+              "durationMs": 2592000000
+            },
+            "queryType": 0,
+            "resourceType": "microsoft.operationalinsights/workspaces",
+            "value": "154CY"
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "parameters - 10"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "let filterID = iff(\"{UpdateID}\" != \"\", \"{UpdateID}\", \"{IDDropdown}\");\r\nDCUHistory_CL\r\n| where filterID == \"\" or UpdateID == filterID\r\n| where isnotempty(ServiceTag)\r\n| project \r\n    ComputerName,\r\n    ServiceTag,\r\n    UpdateID,\r\n    Component,\r\n    EventStatus,\r\n    ReturnCode,\r\n    Successful,\r\n    RebootRequired,\r\n    Display,\r\n    VendorVersion\r\n| distinct *\r\n| order by ComputerName asc, UpdateID asc",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 2592000000
+        },
+        "showExportToExcel": true,
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "query - 11"
+    },
+    {
+      "type": 1,
+      "content": {
+        "json": "<p style=\"font-size: 16px; color: #0078d4; margin: 4px 0;\">\r\nSearch for Display name. This is the actual driver or package name that was installed\r\n</p>"
+      },
+      "name": "text - 12"
+    },
+    {
+      "type": 9,
+      "content": {
+        "version": "KqlParameterItem/1.0",
+        "parameters": [
+          {
+            "id": "0e0a9cb2-3457-4291-bf64-de2476dc0047",
+            "version": "KqlParameterItem/1.0",
+            "name": "Display",
+            "label": "DisplayName",
+            "type": 2,
+            "query": "DCUHistory_CL\r\n| where isnotempty(Display)\r\n| distinct Display\r\n| order by Display asc",
+            "typeSettings": {
+              "additionalResourceOptions": [],
+              "showDefault": false
+            },
+            "timeContext": {
+              "durationMs": 2592000000
+            },
+            "queryType": 0,
+            "resourceType": "microsoft.operationalinsights/workspaces",
+            "value": "Intel NPU Driver"
+          }
+        ],
+        "style": "pills",
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "parameters - 13"
+    },
+    {
+      "type": 3,
+      "content": {
+        "version": "KqlItem/1.0",
+        "query": "DCUHistory_CL\r\n| where isempty(\"{Display}\") or Display =~ \"{Display}\"\r\n| where isnotempty(ServiceTag)\r\n| project \r\n    ComputerName,\r\n    ServiceTag,\r\n    UpdateID,\r\n    Component,\r\n    EventStatus,\r\n    ReturnCode,\r\n    RebootRequired = iff(RebootRequired == 1, \"Yes\", \"No\"),\r\n    Display,\r\n    VendorVersion\r\n| distinct *\r\n| order by ComputerName, Component",
+        "size": 0,
+        "timeContext": {
+          "durationMs": 2592000000
+        },
+        "showExportToExcel": true,
+        "queryType": 0,
+        "resourceType": "microsoft.operationalinsights/workspaces"
+      },
+      "name": "query - 14"
+    }
+  ],
+  "fallbackResourceIds": [
+    "/subscriptions/f24c1d74-cf32-42e4-ad19-8866c25cb6d0/resourceGroups/DCU/providers/Microsoft.OperationalInsights/workspaces/WMIDCUDATA"
+  ],
+  "$schema": "https://github.com/Microsoft/Application-Insights-Workbooks/blob/master/schema/workbook.json"
+}
