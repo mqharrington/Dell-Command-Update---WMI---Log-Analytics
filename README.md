@@ -6,6 +6,8 @@
 
  DCUWMI.json - When you create your workbook it will want a .json file.  You can use this one.  This is based on what is written to the local registry.
 
+ QueryWMIDCU.ps1 - script to read Dell Command Update data in WMI. 
+
 
 .OTHER RESOURCES
 GitHub - skipbraun/Dell-Command-Update-Scripts: Sample scripts for various types of DCU management and reporting. · GitHub
